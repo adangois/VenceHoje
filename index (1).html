@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon's Proz | Custom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: white; -webkit-tap-highlight-color: transparent; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass-card { background: #161e31; border: 1px solid #242f48; }
+        .active-tab { color: #10b981; }
+        .btn-day.active { background-color: #10b981; color: #0b1120; border-color: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+        input { background-color: #0b1120 !important; border: none !important; outline: none !important; color: white !important; }
+        input:focus { ring: 2px; ring-color: #10b981; }
+        .modal-config { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; }
+        .modal-config.active { display: flex; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <header class="p-6 flex justify-between items-center sticky top-0 bg-[#0b1120] z-50">
+        <div class="flex items-center gap-2">
+            <h1 id="app-name-display" class="text-xl font-black italic text-white"><span class="text-[#10b981]">Simon's</span>Proz</h1>
+            <button onclick="toggleModalConfig(true)" class="text-zinc-600 hover:text-[#10b981] transition-colors ml-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </div>
+        <button onclick="switchTab('novo')" class="w-10 h-10 bg-[#10b981] rounded-full flex items-center justify-center text-[#0b1120] shadow-lg shadow-[#10b981]/20">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+    </header>
+
+    <div id="modal-config" class="modal-config p-6">
+        <div class="glass-card w-full max-w-sm rounded-[2rem] p-8 space-y-6">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-black italic uppercase">Configurações</h3>
+                <button onclick="toggleModalConfig(false)" class="text-zinc-500">Fechar</button>
+            </div>
+            <div class="space-y-3">
+                <button onclick="configurarNomeApp()" class="w-full bg-zinc-800 p-4 rounded-xl text-left text-xs font-bold uppercase tracking-widest">Alterar Nome do App</button>
+                
+                <div class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl">
+                    <span class="text-xs font-bold uppercase tracking-widest">Alertas no Sistema</span>
+                    <input type="checkbox" id="check-alertas" onchange="toggleAlertasPrefs()" class="w-5 h-5 accent-[#10b981]">
+                </div>
+
+                <button onclick="enviarTesteNotificacao()" class="w-full border-2 border-[#10b981]/30 p-4 rounded-xl text-center text-[10px] font-black uppercase tracking-[0.2em] text-[#10b981] hover:bg-[#10b981]/10 transition-all">
+                    Testar Notificação Agora ⚡
+                </button>
+
+                <div class="pt-4 border-t border-zinc-800">
+                    <p class="text-[9px] text-zinc-500 font-bold uppercase mb-3">Notificar estes contratos:</p>
+                    <div id="lista-check-contratos" class="space-y-2 max-h-40 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="content" class="px-6">
+        <section id="view-painel" class="tab-content space-y-4">
+            <div>
+                <h2 class="text-3xl font-black uppercase italic tracking-tighter">Meus Compromissos</h2>
+                <p id="msg-notificacao" class="text-zinc-500 text-sm">Contratos e microcréditos ativos.</p>
+            </div>
+            <div id="lista-contratos" class="space-y-3"></div>
+        </section>
+
+        <section id="view-resumo" class="tab-content hidden space-y-4"></section>
+
+        <section id="view-novo" class="tab-content hidden">
+            <div class="glass-card rounded-[1.5rem] p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-zinc-800/50 rounded-xl flex items-center justify-center text-[#10b981]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </div>
+                    <button onclick="switchTab('painel')" class="text-zinc-500"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                </div>
+                <h2 class="text-3xl font-black italic uppercase leading-none mb-6">Novo<br>Contrato</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-[9px] font-bold uppercase text-zinc-500 tracking-widest block mb-1">Identificação do Tomador</label>
+                        <input id="in-nome" type="text" placeholder="Ex: José da Silva" class="w-full rounded-xl p-3 text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[9px] font-bold uppercase text-zinc-500 tracking-widest block mb-1">Valor Tomado</label>
+                            <input id="in-valor" type="number" placeholder="R$ 0,00" class="w-full rounded-xl p-3 text-white mono text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold uppercase text-zinc-500 tracking-widest block mb-1">Nº Parcelas</label>
+                            <input id="in-parcelas" type="number" placeholder="20" class="w-full rounded-xl p-3 text-white mono text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-bold uppercase text-orange-500 tracking-widest block mb-1">Valor da Parcela Diária (R$)</label>
+                        <input id="in-diaria" type="number" placeholder="Ex: 50.00" class="w-full rounded-xl p-3 text-white font-bold text-lg mono border border-orange-500/20 focus:border-orange-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-bold uppercase text-zinc-500 tracking-widest block mb-1">Dias de Cobrança</label>
+                        <div class="flex justify-between gap-1">
+                            <button onclick="toggleDay(0, this)" class="btn-day w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">D</button>
+                            <button onclick="toggleDay(1, this)" class="btn-day active w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">S</button>
+                            <button onclick="toggleDay(2, this)" class="btn-day active w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">T</button>
+                            <button onclick="toggleDay(3, this)" class="btn-day active w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">Q</button>
+                            <button onclick="toggleDay(4, this)" class="btn-day active w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">Q</button>
+                            <button onclick="toggleDay(5, this)" class="btn-day active w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">S</button>
+                            <button onclick="toggleDay(6, this)" class="btn-day w-9 h-9 rounded-lg border border-zinc-800 text-[10px] font-bold">S</button>
+                        </div>
+                    </div>
+                    <button onclick="salvarContrato()" class="w-full bg-white text-black font-black uppercase py-4 rounded-xl tracking-widest hover:bg-[#10b981] hover:text-white transition-all">Ativar</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 glass-card border-t border-zinc-800 px-8 py-4 flex justify-between items-center z-50 rounded-t-[1.5rem]">
+        <button onclick="switchTab('painel')" id="tab-painel" class="flex flex-col items-center gap-1 active-tab">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span class="text-[8px] font-black uppercase tracking-widest">Painel</span>
+        </button>
+        <button onclick="switchTab('resumo')" id="tab-resumo" class="flex flex-col items-center gap-1 text-zinc-500">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span class="text-[8px] font-black uppercase tracking-widest">Resumo</span>
+        </button>
+        <button onclick="switchTab('novo')" id="tab-novo" class="flex flex-col items-center gap-1 text-zinc-500">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span class="text-[8px] font-black uppercase tracking-widest">Novo</span>
+        </button>
+    </nav>
+
+    <script>
+        let contratos = JSON.parse(localStorage.getItem('contratos')) || [];
+        let diasAtivos = [1, 2, 3, 4, 5];
+        let alertasAtivos = localStorage.getItem('alertas_habilitados') === 'true';
+        let contratosNotificaveis = JSON.parse(localStorage.getItem('notificaveis')) || [];
+
+        function toggleModalConfig(abrir) {
+            const modal = document.getElementById('modal-config');
+            if(abrir) {
+                modal.classList.add('active');
+                renderChecklistContratos();
+                document.getElementById('check-alertas').checked = alertasAtivos;
+            } else {
+                modal.classList.remove('active');
+            }
+        }
+
+        function toggleAlertasPrefs() {
+            alertasAtivos = document.getElementById('check-alertas').checked;
+            localStorage.setItem('alertas_habilitados', alertasAtivos);
+            if(alertasAtivos) Notification.requestPermission();
+        }
+
+        // FUNÇÃO DE TESTE DE NOTIFICAÇÃO
+        function enviarTesteNotificacao() {
+            if (!alertasAtivos) {
+                return alert("Ative primeiro a opção 'Alertas no Sistema' acima!");
+            }
+
+            if (Notification.permission === "granted") {
+                new Notification("Simon's Proz | TESTE", {
+                    body: "O sistema de notificações está funcionando perfeitamente! 🚀",
+                    icon: "https://cdn-icons-png.flaticon.com/512/1041/1041916.png"
+                });
+            } else {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        enviarTesteNotificacao();
+                    } else {
+                        alert("As notificações estão bloqueadas no seu navegador/celular. Por favor, autorize nas configurações.");
+                    }
+                });
+            }
+        }
+
+        function renderChecklistContratos() {
+            const container = document.getElementById('lista-check-contratos');
+            container.innerHTML = '';
+            contratos.forEach(c => {
+                const isChecked = contratosNotificaveis.includes(c.id);
+                container.innerHTML += `
+                    <label class="flex items-center justify-between p-3 bg-zinc-900 rounded-lg">
+                        <span class="text-[10px] font-bold uppercase truncate pr-2">${c.nome}</span>
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleContratoNotificacao(${c.id})" class="accent-[#10b981]">
+                    </label>
+                `;
+            });
+        }
+
+        function toggleContratoNotificacao(id) {
+            if(contratosNotificaveis.includes(id)) {
+                contratosNotificaveis = contratosNotificaveis.filter(cid => cid !== id);
+            } else {
+                contratosNotificaveis.push(id);
+            }
+            localStorage.setItem('notificaveis', JSON.stringify(contratosNotificaveis));
+        }
+
+        function configurarNomeApp() {
+            const novoNome = prompt("Digite o nome do seu App:", localStorage.getItem('app_name') || "Simon's Proz");
+            if (novoNome !== null && novoNome.trim() !== "") {
+                localStorage.setItem('app_name', novoNome);
+                aplicarNomeApp();
+            }
+        }
+
+        function aplicarNomeApp() {
+            const nome = localStorage.getItem('app_name') || "Simon's Proz";
+            const display = document.getElementById('app-name-display');
+            const partes = nome.split(' ');
+            if (partes.length > 1) {
+                display.innerHTML = `<span class="text-[#10b981]">${partes[0]}</span> ${partes.slice(1).join(' ')}`;
+            } else {
+                display.innerHTML = `<span class="text-[#10b981]">${nome}</span>`;
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-tab', 'text-zinc-500'));
+            document.getElementById('tab-' + tab).classList.add('active-tab');
+            if(tab === 'painel') renderLista();
+        }
+
+        function toggleDay(day, btn) {
+            if(diasAtivos.includes(day)) {
+                diasAtivos = diasAtivos.filter(d => d !== day);
+                btn.classList.remove('active');
+            } else {
+                diasAtivos.push(day);
+                btn.classList.add('active');
+            }
+        }
+
+        function salvarContrato() {
+            const nome = document.getElementById('in-nome').value;
+            const valor = parseFloat(document.getElementById('in-valor').value);
+            const numParcelas = parseInt(document.getElementById('in-parcelas').value);
+            const diaria = parseFloat(document.getElementById('in-diaria').value);
+            if(!nome || isNaN(valor) || isNaN(diaria)) return alert("Preencha todos os campos!");
+            const id = Date.now();
+            contratos.push({ id, nome, valor, numParcelas, diaria, pagas: 0, dias: [...diasAtivos] });
+            contratosNotificaveis.push(id);
+            localStorage.setItem('contratos', JSON.stringify(contratos));
+            localStorage.setItem('notificaveis', JSON.stringify(contratosNotificaveis));
+            document.getElementById('in-nome').value = "";
+            document.getElementById('in-valor').value = "";
+            document.getElementById('in-parcelas').value = "";
+            document.getElementById('in-diaria').value = "";
+            switchTab('painel');
+        }
+
+        function renderLista() {
+            const container = document.getElementById('lista-contratos');
+            const msgNotificacao = document.getElementById('msg-notificacao');
+            container.innerHTML = '';
+            const hojeIndex = new Date().getDay();
+            let pendentesHoje = 0;
+
+            contratos.forEach(c => {
+                const progresso = (c.pagas / c.numParcelas) * 100;
+                const devePagarHoje = c.dias.includes(hojeIndex) && c.pagas < c.numParcelas;
+                const quitado = c.pagas >= c.numParcelas;
+                if(devePagarHoje) pendentesHoje++;
+
+                container.innerHTML += `
+                    <div onclick="verDetalhes(${c.id})" class="glass-card p-4 rounded-[1.2rem] active:scale-95 transition-all ${devePagarHoje ? 'border-orange-500 bg-orange-500/5' : ''} ${quitado ? 'opacity-60' : ''}">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 ${quitado ? 'bg-zinc-500/20 text-zinc-500' : (devePagarHoje ? 'bg-orange-500/20 text-orange-500' : 'bg-[#10b981]/10 text-[#10b981]')} rounded-lg flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h.01M11 15h2M17 15h.01M7 9h.01M11 9h2M17 9h.01"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-black italic uppercase text-white text-xs">${c.nome}</h4>
+                                    <p class="text-[8px] text-zinc-500 font-bold uppercase tracking-tight">${c.numParcelas}x R$ ${c.diaria.toFixed(2)}</p>
+                                </div>
+                            </div>
+                            <span class="text-[9px] font-black ${devePagarHoje ? 'text-orange-500' : 'text-[#10b981]'}">${progresso.toFixed(0)}%</span>
+                        </div>
+                        <div class="w-full bg-zinc-900 h-1 rounded-full overflow-hidden">
+                            <div class="${devePagarHoje ? 'bg-orange-500' : 'bg-[#10b981]'} h-full" style="width: ${progresso}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            msgNotificacao.innerHTML = pendentesHoje > 0 ? `<span class="text-orange-500 font-bold">Atenção:</span> ${pendentesHoje} hoje!` : "Contratos ativos.";
+        }
+
+        function verDetalhes(id) {
+            const c = contratos.find(x => x.id === id);
+            const view = document.getElementById('view-resumo');
+            const data = new Date();
+            const quitado = c.pagas >= c.numParcelas;
+            view.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-3xl font-black italic uppercase">${c.nome}</h2>
+                        <button onclick="deletar(${c.id})" class="text-zinc-700"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                    </div>
+                    <div class="glass-card rounded-[1.5rem] p-5">
+                        <span class="text-[9px] font-black text-zinc-500 uppercase">Saldo Restante</span>
+                        <p class="text-3xl font-black italic mono">R$ ${(c.numParcelas * c.diaria - c.pagas * c.diaria).toFixed(2)}</p>
+                    </div>
+                    <div class="glass-card rounded-[1.5rem] p-5 border-l-4 border-l-[#10b981]">
+                         <span class="text-[9px] font-black text-zinc-500 uppercase">Liquidado</span>
+                         <p class="text-3xl font-black italic text-[#10b981] mono">R$ ${(c.pagas * c.diaria).toFixed(2)}</p>
+                    </div>
+                    ${quitado ? `<div class="bg-[#10b981] rounded-[1.5rem] p-6 text-[#0b1120] text-center font-black uppercase italic">Quitado!</div>` : `
+                        <div class="glass-card rounded-[1.5rem] p-6">
+                            <h1 class="text-5xl font-black italic leading-none">${data.getDate()}</h1>
+                            <h3 class="text-xl font-black italic text-[#10b981] uppercase mb-4">${data.toLocaleString('pt-br',{month:'long'})}</h3>
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <span class="text-[9px] font-bold text-zinc-500 uppercase">Parcela #${c.pagas + 1}</span>
+                                    <p class="text-2xl font-black italic mono">R$ ${c.diaria.toFixed(2)}</p>
+                                </div>
+                                <button onclick="pagar(${c.id})" class="bg-[#10b981] text-[#0b1120] font-black px-5 py-3 rounded-xl uppercase tracking-widest text-xs active:scale-90 transition-all">Pagar</button>
+                            </div>
+                        </div>
+                    `}
+                </div>`;
+            switchTab('resumo');
+        }
+
+        function pagar(id) {
+            const index = contratos.findIndex(x => x.id === id);
+            const c = contratos[index];
+            if(c.pagas < c.numParcelas) {
+                c.pagas++;
+                localStorage.setItem('contratos', JSON.stringify(contratos));
+                if(c.pagas >= c.numParcelas) alert(`QUITADO: ${c.nome}!`);
+                verDetalhes(id);
+            }
+        }
+
+        function deletar(id) {
+            if(confirm("Apagar contrato?")) {
+                contratos = contratos.filter(x => x.id !== id);
+                localStorage.setItem('contratos', JSON.stringify(contratos));
+                switchTab('painel');
+            }
+        }
+
+        function verificarNotificacoes() {
+            if(!alertasAtivos) return;
+            const hojeIndex = new Date().getDay();
+            const pendentes = contratos.filter(c => c.dias.includes(hojeIndex) && c.pagas < c.numParcelas && contratosNotificaveis.includes(c.id));
+            if(pendentes.length > 0) {
+                setTimeout(() => {
+                    pendentes.forEach(c => {
+                        if (Notification.permission === "granted") {
+                            new Notification("Simon's Proz", { body: `Cobrar R$ ${c.diaria.toFixed(2)} de ${c.nome} hoje.`, icon: "https://cdn-icons-png.flaticon.com/512/1041/1041916.png" });
+                        }
+                    });
+                }, 1500);
+            }
+        }
+
+        window.onload = () => { aplicarNomeApp(); renderLista(); verificarNotificacoes(); };
+    </script>
+</body>
+</html>
